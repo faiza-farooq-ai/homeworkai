@@ -1,5 +1,5 @@
 streamlit
 groq
-pdfplumber
+pymupdf
 pandas
 requests
