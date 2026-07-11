@@ -167,13 +167,29 @@ def get_pdf_display(file_bytes):
         file_bytes
     ).decode("utf-8")
     return f"""
-<iframe
-    src="data:application/pdf;base64,{b64}"
+<object
+    data="data:application/pdf;base64,{b64}"
+    type="application/pdf"
     width="100%"
     height="700px"
     style="border:none;border-radius:10px;
     box-shadow:0 2px 10px rgba(0,0,0,0.1)">
-</iframe>
+    <div style="background:#F7F9FC;
+    border-radius:12px;padding:30px;
+    text-align:center;border:2px dashed #E2E8F0">
+        <div style="font-size:40px;
+        margin-bottom:12px">📄</div>
+        <div style="font-size:16px;
+        font-weight:600;color:#1A2332;
+        margin-bottom:8px">
+        PDF Preview Not Available in Chrome</div>
+        <div style="font-size:13px;
+        color:#6B7A8D;margin-bottom:16px">
+        Chrome blocks embedded PDFs for security.
+        Use the download button below to view
+        the original CV.</div>
+    </div>
+</object>
 """
 
 
@@ -640,6 +656,7 @@ font-size:13px;line-height:1.9">
                 )
                 if flags:
                     for f in flags[:4]:
+                
                         st.markdown(
                             f"<div class='flag-box'>"
                             f"🚩 {f}</div>",
@@ -911,28 +928,97 @@ border-left:3px solid #10B981">
         # TAB 3 — PDF VIEWER
         # ══════════════════════════════
         with tab3:
-            st.markdown(
-                "### 📄 Original CV — Side by Side"
-            )
+            
+            st.markdown("### 📄 CV Content Viewer")
             st.caption(
-                "Compare the original CV with the "
-                "AI analysis. Use the analysis tabs "
-                "to verify every AI claim."
+                "Download the original CV or "
+                "read the extracted text below. "
+                "All AI analysis is based on "
+                "this exact content."
             )
 
             pdf_bytes = st.session_state.get(
                 f"pdf_{idx}"
             )
+            cv_text = st.session_state.get(
+                f"text_{idx}", ""
+            )
+
             if pdf_bytes:
-                st.markdown(
-                    get_pdf_display(pdf_bytes),
-                    unsafe_allow_html=True
-                )
-            else:
-                st.info(
-                    "PDF not available for preview."
+                # Download button — works everywhere
+                st.download_button(
+                    label=(
+                        "📥 Download Original CV PDF"
+                    ),
+                    data=pdf_bytes,
+                    file_name=(
+                        f"{name.replace(' ','_')}"
+                        f"_CV.pdf"
+                    ),
+                    mime="application/pdf",
+                    use_container_width=True
                 )
 
+                st.markdown(
+                    "<br>",
+                    unsafe_allow_html=True
+                )
+
+            # Show extracted text
+            if cv_text:
+                st.markdown(
+                    "### 📝 Extracted CV Text"
+                )
+                st.caption(
+                    "This is the exact text the "
+                    "AI read from the CV. "
+                    "Use this to verify every "
+                    "AI claim and score."
+                )
+
+                # Split into sections
+                lines = cv_text.split("\n")
+
+                # Show in a clean readable box
+                st.markdown(f"""
+<div style="background:white;
+border-radius:14px;padding:24px;
+border:1px solid #E2E8F0;
+font-family:monospace;
+font-size:13px;
+line-height:1.9;
+color:#1A2332;
+max-height:600px;
+overflow-y:auto;
+white-space:pre-wrap;
+box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+{cv_text[:5000]}
+{"..." if len(cv_text) > 5000 else ""}
+</div>""", unsafe_allow_html=True)
+
+            else:
+                st.info(
+                    "CV text not available. "
+                    "Please re-upload the file."
+                )
+
+            st.markdown(f"""
+<div style="background:#EFF6FF;
+border-radius:10px;padding:14px;
+margin-top:16px;font-size:13px;
+color:#1E3A8A;
+border-left:4px solid #3B82F6">
+    💡 <b>How to use this tab:</b><br><br>
+    1. Download the PDF to open in your
+    PDF reader for full viewing<br>
+    2. Use the extracted text above to
+    verify any AI claim<br>
+    3. Cross-reference skills and
+    achievements with the Evidence tab
+</div>""", unsafe_allow_html=True)
+            
+
+                
         # ══════════════════════════════
         # TAB 4 — EVIDENCE
         # ══════════════════════════════
