@@ -1,7 +1,7 @@
 import streamlit as st
 from groq import Groq
 import json
-import pdfplumber
+import fitz
 import io
 import base64
 import pandas as pd
@@ -146,17 +146,17 @@ footer {visibility: hidden;}
 # ════════════════════════════
 
 def read_pdf_text(file_bytes):
-    """Extracts text from PDF."""
+    """Extracts text from PDF using pymupdf."""
     try:
-        with pdfplumber.open(
-            io.BytesIO(file_bytes)
-        ) as pdf:
-            text = ""
-            for page in pdf.pages:
-                extracted = page.extract_text()
-                if extracted:
-                    text += extracted + "\n"
-            return text.strip()
+        doc = fitz.open(
+            stream=file_bytes,
+            filetype="pdf"
+        )
+        text = ""
+        for page in doc:
+            text += page.get_text() + "\n"
+        doc.close()
+        return text.strip()
     except Exception as e:
         return f"Could not read PDF: {str(e)}"
 
